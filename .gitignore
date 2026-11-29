@@ -2,12 +2,6 @@
 __pycache__/
 *.pyc
 
-/evaluation/
-/evaluation.md
-/CONTRIBUTING.md
-/SECURITY.md
-/output/pdf/answer-key.md
-
 .DS_Store
 /dist/
 /build/
