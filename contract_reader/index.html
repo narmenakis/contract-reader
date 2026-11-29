@@ -1,0 +1,750 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Contract Reader</title>
+<style>
+:root{--ink:#222d37;--sub:#586573;--blue:#314c67;--line:#d8dcda;--paper:#f8f8f4;--serif:Georgia,'Times New Roman',serif}*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;color:var(--ink);background:var(--paper);font:15px/1.5 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}button,input,textarea,select{font:inherit}button,summary{cursor:pointer}button{border:1px solid var(--line);border-radius:7px;background:#fff;color:var(--ink);padding:8px 14px;font-weight:550}button:hover{background:#eef1f2}button:disabled{opacity:.6;cursor:wait}button:focus-visible,summary:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #d78a49;outline-offset:2px}input,textarea,select{border:1px solid #bbc5c8;border-radius:6px;padding:9px;background:white;color:var(--ink);max-width:100%}textarea{display:block;width:100%;resize:vertical}label{display:grid;gap:5px;color:var(--sub);font-size:13px;font-weight:600}.rail{position:fixed;inset:0 auto 0 0;width:205px;background:#1c2b38;color:#fff;display:flex;flex-direction:column;padding:32px 16px}.brand{display:flex;gap:10px;align-items:center;font:23px var(--serif);white-space:nowrap;letter-spacing:-1px;margin-bottom:48px}.mark{display:inline-grid;place-items:center;background:#f1c994;color:#24333c;width:31px;height:34px;border-radius:4px;font:bold 24px var(--serif)}.rail button{color:#dce4e9;border:0;background:none;text-align:left;display:flex;align-items:center;gap:12px;font-size:14px;padding:12px}.rail button:hover,.rail button.current{background:#354755;color:white}.rail .foot{margin-top:auto;border-top:1px solid #42515c;padding:18px 9px 0;color:#c3d0cc;font-size:12px}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#9bc6ac;margin-right:7px}.workspace{margin-left:205px}.top{min-height:72px;padding:12px clamp(20px,4vw,60px);background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:16px}.top label{display:flex;align-items:center;gap:10px}.top select{font-size:13px;max-width:220px}.wrap{max-width:1140px;margin:0 auto;padding:clamp(24px,4vw,62px)}h1,h2,h3,p{margin-top:0}h1,h2{font-family:var(--serif);font-weight:500;line-height:1.12}h1{font-size:clamp(36px,4.6vw,68px);letter-spacing:-.055em;margin-bottom:16px}h2{font-size:30px;letter-spacing:-.035em;margin-bottom:16px}.hero{background:#efe8d9;border:1px solid #ded5c3;border-radius:12px;padding:clamp(25px,4vw,52px);display:flex;align-items:center;justify-content:space-between;gap:15px;overflow:hidden}.hero p{color:#514e45;max-width:420px;margin-bottom:24px}.primary{background:var(--blue);border-color:var(--blue);color:white;padding:10px 17px}.primary:hover{background:#20384d}.art{position:relative;flex:0 0 170px;height:162px;margin-right:12px;transform:rotate(7deg)}.sheet{position:absolute;inset:5px 15px;background:#fffdf7;border:1.5px solid #596361;box-shadow:7px 7px 0 #e6dfcc,8px 8px 0 #7f8981;border-radius:2px;padding:20px}.sheet:before{content:'§';font:32px var(--serif);display:block;border-bottom:1px solid #a7aea5;margin-bottom:12px}.sheet i{height:4px;background:#b8beb5;display:block;margin:7px 0}.sheet i:nth-child(2){background:#dfad63;width:76%}.lens{position:absolute;bottom:17px;right:2px;width:58px;height:58px;border:5px solid #384954;border-radius:50%;background:#eec98877}.lens:after{content:'';position:absolute;top:44px;left:42px;width:11px;height:37px;transform:rotate(-44deg);background:#384954;border-radius:5px}.library{margin-top:40px}.rows{border-top:1px solid var(--line)}.rows button{width:100%;text-align:left;display:flex;align-items:center;gap:14px;background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:18px 6px;overflow-wrap:anywhere}.rows button:hover{background:#eeefea}.rows button:before{content:'≡';background:#e5ebef;color:var(--blue);padding:3px 9px;border-radius:4px}.rows button:after{content:'→';margin-left:auto}.empty{padding:24px 0;color:var(--sub)}dialog{width:min(500px,94vw);max-height:86vh;border:1px solid var(--line);border-radius:14px;padding:26px;color:var(--ink);box-shadow:0 20px 80px #16253133}dialog::backdrop{background:#18293470}.heading,.actions,.controls,.tabs{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.heading{justify-content:space-between;margin-bottom:20px}.heading h2{margin:0}.close{border:0;font-size:21px}.actions{margin-top:15px}dialog label{margin:16px 0}dialog p{color:var(--sub)}#available div{display:flex;justify-content:space-between;align-items:center;padding:9px 0;gap:8px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}progress{width:100%}#status:not(:empty){position:fixed;bottom:12px;left:50%;transform:translateX(-50%);padding:9px 18px;background:#263846;color:white;z-index:4;border-radius:7px}.controls{align-items:end;padding:18px;background:#ecefea;border-radius:9px}.tabs{margin:24px 0 0;border-bottom:1px solid var(--line)}.tabs button{background:none;border:0;border-radius:0;padding:12px}.tabs [aria-pressed=true]{border-bottom:3px solid var(--blue)}.panel{background:white;padding:clamp(16px,3vw,36px);border:1px solid var(--line);border-top:0;overflow-wrap:anywhere}.panel p{max-width:78ch}.panel small{color:var(--sub)}.panel button{font-size:13px;padding:4px 9px}.panel blockquote{margin:10px 0;padding:14px 18px;border-left:3px solid #c79459;background:#faf7ee;font-family:var(--serif);white-space:pre-wrap}.panel details{border-bottom:1px solid var(--line);padding:12px 0}.panel textarea{margin:10px 0}.panel img{max-width:100%}.danger{margin-top:20px;color:#914937}#title{font-size:clamp(28px,4vw,48px);overflow-wrap:anywhere}.back{margin-bottom:18px;border:0;background:none;padding:0;color:var(--sub)}@media(max-width:760px){.rail{position:static;width:auto;padding:10px 16px;flex-direction:row;align-items:center;gap:5px}.rail .brand{margin:0 auto 0 0;font-size:19px}.rail .foot,.art,.navicon{display:none}.rail button{padding:8px}.workspace{margin:0}.top{min-height:50px}.top select{max-width:48vw}.wrap{padding:22px 15px}.hero{padding:25px 20px}.library{margin-top:25px}.controls>*{flex:1 1 130px}.controls input{width:100%}}@media(max-width:430px){.top label{gap:5px}.brand .mark{display:none}.top{padding:10px}.rail{padding:10px}.tabs{gap:0}}
+.review-layout.with-source{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:16px}.source-preview{min-width:0;background:white;border:1px solid var(--line);padding:16px;position:sticky;top:12px;align-self:start;max-height:82vh;overflow:auto}.source-preview img{display:block;width:100%}.preview-nav{display:flex;justify-content:space-between;gap:8px;margin-bottom:12px}.preview-nav button:disabled{cursor:default}.source-preview blockquote{white-space:pre-wrap;margin:12px 0;border-left:3px solid #c79459;padding-left:11px;overflow-wrap:anywhere}.finding-card{border-top:1px solid var(--line);padding:18px 0}.finding-card h3{margin:6px 0}.finding-card p{margin-bottom:7px}.needs-review{color:#87402c}.starters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}.finding-card button{margin:0 6px 3px 0}@media(max-width:760px){.review-layout.with-source{display:block}.source-preview{position:fixed;inset:auto 0 0;max-height:85dvh;z-index:6;box-shadow:0 -10px 45px #192c4855}}
+.review-progress{border:1px solid #a9beca;background:#eef5f7;border-radius:10px;padding:18px;margin-bottom:22px;color:#213846}.review-progress .progress-heading{display:flex;align-items:center;gap:10px;font-size:17px}.review-progress p{margin:7px 0}.review-progress progress{display:block;height:12px;margin:12px 0 6px;accent-color:var(--blue)}.progress-meta{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;color:var(--sub);font-size:13px}.review-spinner{display:inline-block;width:17px;height:17px;border:2px solid #b8cbd4;border-top-color:var(--blue);border-radius:50%;animation:review-spin .8s linear infinite}@keyframes review-spin{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){.review-spinner{animation:none}}.review-progress[data-state="failed"]{background:#fff4ed;border-color:#ceaa99}.review-progress[data-state="failed"] .review-spinner{display:none}
+.model-info{min-width:36px;border-radius:50%;padding:6px 8px}.model-guide{border:1px solid var(--line);border-radius:8px;padding:14px;margin-top:12px;background:var(--paper)}.model-guide h3,.model-guide p,.model-guide dl{margin:0 0 9px}.model-guide p:last-child{margin-bottom:0}.model-guide dt{font-weight:650}.model-guide dd{margin:0 0 8px;color:var(--sub)}.model-size{font-size:13px;margin:8px 0 0}
+.chat-turn{padding:18px 0;border-bottom:1px solid var(--line)}.chat-turn>h3{background:#eef2f2;border-radius:10px;padding:12px 16px;font-weight:600;margin-bottom:8px}.chat-answer{margin:14px 0;line-height:1.65}.chat-answer p,.chat-answer ul,.chat-answer ol{margin:0 0 .7em}.chat-answer h1,.chat-answer h2,.chat-answer h3{font-weight:650;line-height:1.4;font-family:inherit;font-size:1.05em;letter-spacing:normal;margin:1em 0 .4em}.chat-answer pre{overflow:auto;background:var(--paper);padding:10px}.chat-answer table{display:block;overflow:auto;border-collapse:collapse}.chat-answer td,.chat-answer th{border:1px solid var(--line);padding:4px 8px}.panel .inline-source{font-size:.77em;padding:0 5px;margin:0 2px;color:var(--blue)}.source-list{display:flex;flex-wrap:wrap;gap:5px;margin:7px 0}.answer-checks summary{color:#89462c}.chat-turn details{padding:7px 0}.chat-turn .answer-checks small{display:block;margin-bottom:1em}
+#choosePassage{margin:12px 0;padding:12px;background:var(--paper)}#choosePassage select{width:100%;margin-bottom:8px}#reportContent{margin-top:18px}
+.wrap:has(> main:not([hidden])) { padding-top: 6px; }
+.contract-header {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--paper);
+  padding-top: 4px;
+  max-height: 65vh;
+  max-height: 65dvh;
+  overflow-y: auto;
+  border-bottom: 1px solid var(--line);
+}
+.document-heading {
+  display: flex;
+  align-items: center;
+  gap: clamp(10px, 1.8vw, 24px);
+  margin-bottom: 10px;
+}
+.document-heading .back { flex: none; margin: 0; white-space: nowrap; }
+.contract-header #title {
+  min-width: 0;
+  margin: 0;
+  font-family: inherit;
+  font-size: clamp(16px, 1.9vw, 23px);
+  font-weight: 650;
+  letter-spacing: -.02em;
+  line-height: 1.35;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.contract-header .controls { padding: 10px 14px; }
+.contract-header .tabs { margin-top: 8px; }
+.question-tools { padding-top: 12px; padding-bottom: 12px; }
+.question-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+.question-heading #questionHeading { margin: 0; }
+.question-tools h2 { font-size: 24px; margin-bottom: 10px; }
+.question-tools .starters { margin-bottom: 0; }
+#questions { padding-top: 8px; }
+.chat-turn { scroll-margin-top: calc(var(--contract-header-height, 0px) + 10px); }
+.chat-progress, .chat-model { display: flex; align-items: center; gap: 8px; color: var(--sub); font-size: 13px; min-height: 22px; }
+.chat-progress .review-spinner { width: 14px; height: 14px; flex: none; }
+.chat-turn[data-state="failed"] .chat-progress { color: #87402c; }
+.chat-turn[data-state="failed"] .review-spinner { display: none; }
+@media (min-width: 761px) {
+  .source-preview {
+    top: calc(var(--contract-header-height, 0px) + 10px);
+    max-height: calc(100vh - var(--contract-header-height, 0px) - 22px);
+  }
+}
+.question-composer {
+  position: fixed;
+  inset: auto 0 0 205px;
+  z-index: 3;
+  background: var(--paper);
+  border-top: 1px solid var(--line);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.composer-inner { max-width: 1140px; margin: auto; padding: 10px clamp(24px, 4vw, 62px); }
+.composer-row { display: flex; align-items: end; gap: 10px; }
+.composer-row textarea { min-width: 0; resize: none; }
+.composer-actions { display: grid; flex: none; }
+.composer-actions button { grid-area: 1 / 1; min-width: 112px; min-height: 40px; }
+main:has(#questions:not([hidden])) { padding-bottom: var(--composer-height, 104px); }
+body:has(main:not([hidden]) #questions:not([hidden])) #status:not(:empty) {
+  bottom: calc(var(--composer-height, 104px) + 12px);
+}
+.chat-turn { scroll-margin-bottom: calc(var(--composer-height, 104px) + 10px); }
+@media (max-width: 760px) {
+  .question-composer { left: 0; }
+  .composer-inner { padding-inline: 15px; }
+}
+.citation-notice{color:var(--sub);font-size:13px;margin:8px 0}.claim-warning{color:#793918;background:#fff4e9;border-left:3px solid #b96530;padding:8px 12px;margin:6px 0 14px;font-size:13px}
+</style></head><body>
+<aside class="rail"><div class="brand"><span class="mark" aria-hidden="true">§</span>Contract Reader</div><button id="home" class="current"><span class="navicon" aria-hidden="true">▤</span> Library</button><button id="settings"><span class="navicon" aria-hidden="true">⚙</span> Models</button><div class="foot"><span class="dot"></span>Local workspace</div></aside>
+<div class="workspace"><header class="top"><strong id="location">Library</strong><label>Active model <select id="activeModel" disabled><option value="">Loading models…</option></select></label></header><div class="wrap">
+<p id="status" role="status"></p><div id="landing"><div class="hero"><div><h1>Contract library</h1><p>Get a first look at a contract and inspect its wording. For informational use only. Contract Reader cannot replace advice from a qualified legal adviser.</p><button id="newContract" class="primary">＋ Add contract</button></div><div class="art" aria-hidden="true"><div class="sheet"><i></i><i></i><i></i></div><div class="lens"></div></div></div>
+<section class="library"><h2>Saved contracts</h2><div id="library" class="rows"></div></section></div>
+<main hidden><div id="contractHeader" class="contract-header"><div class="document-heading"><button class="back" id="back">← Library</button><h1 id="title"></h1></div><div class="controls"><label>Answer language<select id="lang"><option>English</option><option>Ελληνικά</option></select></label><label>Your role<input id="party" placeholder="e.g. customer"></label></div>
+<nav class="tabs" aria-label="Contract views"><button data-panel="questions">Ask the contract</button><button data-panel="report">Full review</button><button data-panel="sourcePanel">Source text</button></nav>
+<section class="panel question-tools" id="questionTools" aria-labelledby="questionHeading" hidden><div class="question-heading"><h2 id="questionHeading">Ask the contract</h2><button id="clearChat" type="button" hidden>Clear chat</button></div><div id="starters" class="starters"></div><div id="choosePassage" hidden><label>Passage to explain<select id="passage"></select></label><button id="explain">Explain selected passage</button></div></section></div>
+<div class="review-layout"><div><section class="panel" id="report" hidden><button id="review">Run full review</button><div id="reportContent"></div></section><section class="panel" id="questions" aria-labelledby="questionHeading" hidden><div id="chat"></div><div class="question-composer" id="questionComposer">
+  <div class="composer-inner">
+    <label for="question">Ask about this contract</label>
+    <div class="composer-row">
+      <textarea id="question" rows="2"></textarea>
+      <div class="composer-actions">
+        <button id="ask" class="primary">Ask question</button>
+        <button id="stopAnswer" hidden>Stop response</button>
+      </div>
+    </div>
+  </div>
+</div></section><section class="panel" id="sourcePanel" hidden><h2>Source text</h2><div id="sources"></div></section></div><aside id="sourcePreview" class="source-preview" hidden tabindex="-1"><div class="heading"><h3 id="previewTitle" aria-live="polite">Source</h3><button id="closePreview" aria-label="Close source">×</button></div><nav class="preview-nav" id="previewNav" aria-label="PDF pages" hidden><button id="previousPage" type="button">Previous page</button><button id="nextPage" type="button">Next page</button></nav><div id="previewBody"></div></aside></div><button id="del" class="danger">Delete contract</button></main></div></div>
+<dialog id="importDialog" aria-labelledby="importTitle"><div class="heading"><h2 id="importTitle">Add a contract</h2><button class="close" aria-label="Close">×</button></div><label>Choose a PDF or Word document<input id="file" type="file" accept=".pdf,.docx"></label><label>Or paste the contract text<textarea id="pasted" rows="6"></textarea></label><p class="feedback" role="status"></p><button class="primary" id="add">Add to library</button></dialog>
+<dialog id="modelDialog" aria-labelledby="modelTitle"><div class="heading"><h2 id="modelTitle">Local models</h2><button class="close" aria-label="Close">×</button></div><p id="setupState"></p><p>Choose a preset or enter an Ollama tag or compatible Hugging Face GGUF identifier. On macOS, the first download also installs the engine if needed.</p><label>Model to download<input id="model" list="choices" value="gemma3:4b"></label><datalist id="choices"><option>gemma3:4b</option><option>gemma3:12b</option></datalist><div class="actions"><button class="primary" id="install">Download model</button><button type="button" class="model-info" id="modelInfo" aria-label="How to choose a model" title="How to choose a model" aria-controls="modelGuide" aria-expanded="false">ⓘ</button><button id="cancel" hidden>Cancel download</button></div>
+<p id="modelSize" class="model-size" aria-live="polite"></p>
+<section id="modelGuide" class="model-guide" aria-labelledby="modelGuideTitle" hidden>
+<h3 id="modelGuideTitle">How to choose a model</h3>
+<dl>
+<dt>Gemma 4B</dt><dd>Start here for a smaller download and lower memory use. Try it on a sample contract first.</dd>
+<dt>Gemma 12B</dt><dd>Try this if the smaller model misses clauses and your computer has memory to spare. Compare both on the same contract.</dd>
+</dl>
+<p>Download size measures disk space. Running the model also needs memory for the contract and chat. Longer inputs can increase memory use.</p>
+<p>After downloading, select the model under <strong>Active model</strong>.</p>
+</section>
+<p id="downloadLabel" role="status"></p><progress id="downloadBar" hidden></progress><div class="heading"><h3>Installed models</h3><button id="installed">Refresh</button></div><div id="available"></div><p class="feedback" role="status"></p></dialog>
+<script>/* LOCAL_MARKDOWN_RENDERER */</script>
+<script>
+const $=s=>document.querySelector(s), headers={'x-session':'SESSION_TOKEN'};
+let key;
+const contractHeader=$('#contractHeader');
+new ResizeObserver(([entry])=>{
+  const height=entry.target.offsetHeight;
+  contractHeader.closest('main').style.setProperty('--contract-header-height',height+'px');
+}).observe(contractHeader);
+new ResizeObserver(([entry])=>{
+  document.body.style.setProperty('--composer-height',entry.target.offsetHeight+'px');
+}).observe($('#questionComposer'));
+function panel(id){
+  $('#questionTools').hidden=id!=='questions';
+  for(const tab of document.querySelectorAll('[data-panel]')){
+    const selected=tab.dataset.panel===id;
+    $('#'+tab.dataset.panel).hidden=!selected;
+    tab.setAttribute('aria-pressed',String(selected));
+  }
+}
+function home(){
+  closePreview();key=null;$('main').hidden=true;$('#landing').hidden=false;$('#location').textContent='Library';
+}
+$('#home').onclick=$('#back').onclick=home;
+$('#settings').onclick=()=>{
+  $('#modelDialog').showModal();
+  setupStatus().catch(e=>$('#setupState').textContent=e.message);
+};
+$('#newContract').onclick=()=>$('#importDialog').showModal();
+for(const button of document.querySelectorAll('.close'))button.onclick=()=>button.closest('dialog').close();
+for(const tab of document.querySelectorAll('[data-panel]'))tab.onclick=()=>panel(tab.dataset.panel);
+
+function node(parent,tag,text){const n=document.createElement(tag);n.textContent=text;parent.append(n);return n}
+function action(n,fn,showWorking=true){n.onclick=async()=>{const feedback=n.closest('dialog')?.querySelector('.feedback')||$('#status');n.disabled=true;if(showWorking)feedback.textContent='Working locally…';try{await fn();feedback.textContent=''}catch(e){feedback.textContent=e.message}finally{n.disabled=false}}}
+function form(values){const f=new FormData();for(const [k,v] of Object.entries(values))f.append(k,v);return f}
+async function api(path,method='GET',body){
+  const response=await fetch(path,{method,headers,body});
+  if(!response.ok){
+    let message=await response.text();
+    try{message=JSON.parse(message).detail}catch{}
+    throw Object.assign(new Error(message),{status:response.status});
+  }
+  return response.json();
+}
+async function list(){const box=$('#library');box.replaceChildren();const docs=await api('/library');if(!docs.length)node(box,'p','Your saved contracts will appear here.').className='empty';for(const [id,name] of docs)action(node(box,'button',name),()=>show(id))}
+let previewRequest=0, previewTrigger=null, previewFinding=null, previewPage=0, pdfPages=0, documentPages=[];
+function closePreview(restoreFocus=false){
+  previewRequest++;
+  previewFinding=null;
+  $('#sourcePreview').hidden=true;
+  $('.review-layout').classList.remove('with-source');
+  if(restoreFocus&&previewTrigger?.isConnected)previewTrigger.focus({preventScroll:true});
+}
+$('#closePreview').onclick=()=>closePreview(true);
+document.addEventListener('keydown',event=>{
+  if(event.key==='Escape'&&!$('#sourcePreview').hidden&&!document.querySelector('dialog[open]'))closePreview(true);
+});
+function openFinding(finding){
+  previewTrigger=document.activeElement;
+  previewFinding=finding;
+  const preview=$('#sourcePreview');
+  preview.hidden=false;
+  $('.review-layout').classList.add('with-source');
+  preview.focus({preventScroll:true});
+  return showPreviewPage(finding.page);
+}
+$('#previousPage').onclick=()=>showPreviewPage(previewPage-1);
+$('#nextPage').onclick=()=>showPreviewPage(previewPage+1);
+
+async function showPreviewPage(page){
+  if(!previewFinding||(pdfPages&&(page<1||page>pdfPages)))return;
+  previewPage=page;
+  const id=key, request=++previewRequest, body=$('#previewBody');
+  const quote=page===previewFinding.page?previewFinding.quote:'';
+  const preview=$('#sourcePreview');
+  $('#previewTitle').textContent=pdfPages?'Page '+page+' of '+pdfPages:'Passage '+page;
+  $('#previewNav').hidden=pdfPages<2;
+  $('#previousPage').disabled=page<=1;
+  $('#nextPage').disabled=page>=pdfPages;
+  body.replaceChildren();
+  preview.scrollTop=0;
+  if(quote)node(body,'blockquote',quote);
+  if(!pdfPages)return;
+  const status=node(body,'small','Loading original page…');
+  status.setAttribute('role','status');
+  const path='/library/'+id+'/page/'+(page-1);
+  try{
+    const response=await fetch(quote?path+'/preview':path,
+      quote?{method:'POST',headers,body:form({quote})}:{headers});
+    if(!response.ok)throw Error();
+    const blob=await response.blob();
+    if(request!==previewRequest||id!==key)return;
+    status.textContent=quote&&response.headers.get('X-Source-Highlight')!=='matched'?'Exact highlight unavailable':'';
+    const image=node(body,'img','');
+    image.alt='Original contract page '+page;
+    const url=URL.createObjectURL(blob);
+    image.onload=image.onerror=()=>URL.revokeObjectURL(url);
+    image.src=url;
+  }catch{
+    if(request===previewRequest)status.textContent='Original page unavailable';
+  }
+}
+const markdown=window.markdownit({html:false,breaks:true,linkify:false})
+  .disable(['image','link','autolink']);
+function drawAnswer(box,text,citations,findings,markLines=false){
+  // Omit standalone citation dumps. Cited clauses remain accessible in Sources.
+  text=text.replace(/^[ \t]*(?:[-*][ \t]*)?(?:\[[\d, ]+\][ \t,;]*)+$/gm,'');
+  box.className='chat-answer';
+  if(markLines){
+    const environment={};
+    const tokens=markdown.parse(text,environment);
+    for(const token of tokens){
+      if(token.nesting===1&&token.map&&!token.hidden){
+        token.attrSet('data-answer-lines',token.map.join(':'));
+      }
+    }
+    box.innerHTML=markdown.renderer.render(tokens,markdown.options,environment);
+  }else box.innerHTML=markdown.render(text);
+  const walker=document.createTreeWalker(box,NodeFilter.SHOW_TEXT);
+  const nodes=[];
+  while(walker.nextNode())nodes.push(walker.currentNode);
+  for(const leaf of nodes){
+    if(leaf.parentElement.closest('code,pre'))continue;
+    const pattern=/((?:\[[\d, ]+\][ \t]*)+)/g;
+    const content=leaf.textContent;
+    if(!content.match(pattern))continue;
+    const fragment=document.createDocumentFragment();
+    let offset=0;
+    for(const match of content.matchAll(pattern)){
+      fragment.append(content.slice(offset,match.index));
+      const ids=[...new Set(match[0].match(/\d+/g))];
+      if(citations){
+        const sources=ids.map(id=>findings[citations[id]-1]).filter(Boolean);
+        for(const source of sources.slice(0,3)){
+          const b=node(fragment,'button',source.label||'Page '+source.page);
+          b.className='inline-source';b.onclick=()=>openFinding(source);
+        }
+      }
+      offset=match.index+match[0].length;
+      if(match[0].endsWith(' '))fragment.append(' ');
+    }
+    fragment.append(content.slice(offset));
+    leaf.replaceWith(fragment);
+  }
+}
+function sourceList(box,refs,findings,collapsed=false){
+  const unique=new Map();
+  for(const ref of refs){
+    const f=findings[ref-1];
+    if(f?.quote)unique.set(JSON.stringify([f.page,f.quote]),f);
+  }
+  if(!unique.size)return;
+  if(collapsed||unique.size>3){
+    box=node(box,'details','');
+    node(box,'summary',unique.size+' cited '+(unique.size===1?'passage':'passages'));
+  }
+  const pages=new Map();
+  for(const f of unique.values()){
+    if(!pages.has(f.page))pages.set(f.page,[]);
+    pages.get(f.page).push(f);
+  }
+  for(const [page,group] of pages){
+    let container=box;
+    if(unique.size>6&&group.length>1){
+      container=node(box,'details','');
+      node(container,'summary','Page '+page+' · '+group.length+' passages');
+    }
+    const row=node(container,'div','');row.className='source-list';
+    for(const [index,f] of group.entries()){
+      const label=f.label||'Page '+page;
+      const button=node(row,'button',group.length>1&&label==='Page '+page?label+' · '+(index+1):label);
+      button.title=f.quote.slice(0,180);
+      button.onclick=()=>openFinding(f);
+    }
+  }
+}
+function renderConversation(box,r,answer=node(box,'div','')){
+  const lines=r.overview||[], cards=r.cards||[];
+  const text=r.answer??lines.map(([line])=>line).filter(Boolean).join('\n');
+  drawAnswer(answer,text,r.citations,r.findings,true);
+  const blocks=[...answer.querySelectorAll('[data-answer-lines]')];
+  const rawLines=text.split(/\r?\n/);
+  for(const card of cards.filter(c=>c.status==='needs_review')){
+    const line=card.line??rawLines.findIndex(raw=>raw.replace(/\[[0-9, ]+\]/g,'').trim()===card.text);
+    const anchor=blocks.findLast(block=>{
+      const [start,end]=block.dataset.answerLines.split(':').map(Number);
+      return start<=line&&line<end;
+    });
+    const warning=document.createElement('div');
+    warning.className='claim-warning';
+    warning.textContent='Needs review · '+(card.reason||'Check the cited wording.');
+    if(card.source_quote)node(warning,'blockquote',card.source_quote);
+    sourceList(warning,card.refs||[],r.findings);
+    if(anchor?.tagName==='LI')anchor.append(warning);
+    else if(anchor)(anchor.closest('table')||anchor).after(warning);
+    else answer.append(warning);
+  }
+  const refs=[...lines.filter(([text])=>text.trim()).flatMap(([,refs])=>refs),
+    ...cards.filter(c=>!c.calculated&&c.text?.trim()).flatMap(c=>c.refs||[])];
+  sourceList(box,refs,r.findings,true);
+  if(!lines.some(([,lineRefs])=>lineRefs.some(ref=>r.findings[ref-1]?.quote))){
+    node(box,'p','The model returned this answer without citing a source.').className='citation-notice';
+    if(r.retrieved?.length){
+      const passages=node(box,'details','');
+      node(passages,'summary','Pages sent to the model');
+      const row=node(passages,'div','');
+      row.className='source-list';
+      const pages=[...new Set(r.retrieved.map(source=>source.page))];
+      for(const page of pages){
+        const button=node(row,'button',(pdfPages?'Page ':'Passage ')+page);
+        button.onclick=()=>openFinding({page,quote:pdfPages?'':documentPages[page-1]?.[0]});
+      }
+    }
+  }
+  if(r.gaps?.length)node(box,'small','Incomplete source text on pages '+r.gaps.join(', '));
+}
+
+function renderCard(box,card,findings){
+  const el=node(box,'article','');el.className='finding-card';
+  if(card.title)node(el,'h3',card.heading||card.title);
+  if(card.explanation)node(el,'p',card.explanation);
+  if(card.trigger&&card.explanation)node(el,'p',card.trigger);
+  node(el,card.rank===undefined?'p':'blockquote',card.text);
+  if(card.status==='needs_review')node(el,'p','Needs review · '+card.reason).className='needs-review';
+  if(card.question)node(el,'p',card.question);
+  if(card.related_text?.length){
+    const related=node(el,'details','');
+    node(related,'summary','Related clauses');
+    for(const source of card.related_text){
+      node(related,'strong',source.label);node(related,'blockquote',source.text);
+    }
+  }
+  sourceList(el,card.refs,findings);
+}
+function result(box,r){if(!r.findings)return;node(box,"small",r.model?"Model · "+r.model:"Model was not recorded");if(r.context_limited)node(box,'p','Only part of the matching source text fit in this answer.');if(r.passages)node(box,'p',(r.passages-r.gaps.length)+' of '+r.passages+' passages reviewed without flagged gaps');
+if(r.conversational){renderConversation(box,r);return}
+if(r.summary){
+  node(box,'h3','Contract summary');
+  if(r.summary.limited)node(box,'small','The summary covers selected passages. See the detailed review for the rest.');
+  if(!r.summary.lines.length)node(box,'p','A cited summary is unavailable. See the detailed review below.');
+  function points(lines){
+    for(const [text,refs] of lines){
+      const paragraph=node(box,'p',text+' ');
+      for(const ref of refs){
+        const finding=r.findings[ref-1];
+        if(finding)node(paragraph,'button',finding.label||'Source '+ref).onclick=()=>openFinding(finding);
+      }
+    }
+  }
+  if(r.summary.source_excerpts)node(box,'small','Key excerpts in the contract’s original wording');
+  points(r.summary.lines);
+  if(Array.isArray(r.summary.risks)){
+    node(box,'h3','Potential risks');
+    points(r.summary.risks);
+    if(!r.summary.risks.length)node(box,'p','No cited risk explanation is available. Check the detailed findings below.');
+  }
+  if(r.gaps.length)node(box,'p','Incomplete review · Check passages '+r.gaps.join(', '));
+  box=node(box,'details','');
+  node(box,'summary','Detailed review');
+  box.open=!r.summary.lines.length||(r.summary.source_excerpts&&!r.summary.risks);
+}
+if(r.coverage){
+  const counts={material:0,routine:0,needs_review:0};
+  for(const clause of r.coverage)counts[clause.status]++;
+  const coverage=node(box,'details','');
+  node(coverage,'summary',r.coverage.length+' clauses checked · '+counts.needs_review+' need review');
+  for(const clause of r.coverage)node(coverage,'p',clause.label+' · Page '+clause.page+' · '+({material:'Material',routine:'Routine',needs_review:'Needs review'}[clause.status]));
+}
+if(r.cards?.length){
+  r.cards.slice(0,3).forEach(card=>renderCard(box,card,r.findings));
+  if(r.cards.length>3){
+    const rest=node(box,'details','');
+    node(rest,'summary','More findings');
+    r.cards.slice(3).forEach(card=>renderCard(rest,card,r.findings));
+  }
+  if(!r.summary&&r.gaps.length)node(box,'p','Incomplete review · Check passages '+r.gaps.join(', '));
+  return;
+}
+for(const [line,refs] of r.overview){
+  const paragraph=node(box,'p',line+' ');if(r.conversational&&!refs.length)node(paragraph,'small',' · No source cited');
+  for(const ref of refs){
+    const finding=r.findings[ref-1];
+    if(finding)action(node(paragraph,'button','['+ref+']'),()=>openFinding(finding));
+  }
+}if(r.gaps.length)node(box,'strong','Incomplete review — check passages '+r.gaps.join(', '));if(r.conversational)return;if(!r.findings.length)node(box,'p','No supported answer found in the readable wording.');r.findings.forEach((f,i)=>{node(box,'p',(i+1)+'. '+f.text);node(box,'blockquote',f.quote);action(node(box,'button','Source '+f.page),()=>openFinding(f))})}
+async function show(id){const d=await api('/library/'+id);if(key!==id){closePreview();panel('questions');$('#question').value=''}key=id;$('#landing').hidden=true;$('#location').textContent='Contract review';$('main').hidden=false;$('#title').textContent=d.name;$('#title').title=d.name;documentPages=d.pages;pdfPages=/\.pdf$/i.test(d.name)?d.pages.length:0;
+for(const s of ['#reportContent','#chat','#sources','#starters'])$(s).replaceChildren();result($('#reportContent'),d.report);for(const [q,r] of d.chat){const turn=node($('#chat'),'article','');turn.className='chat-turn';node(turn,'h3',q);result(turn,r)}
+$('#clearChat').hidden=!d.chat.length;
+const presets=[
+  ['first','First look','What am I agreeing to, in plain language?'],
+  ['points','Main points','Summarize the parties, obligations, money and key dates.'],
+  ['dangers','Potential dangers','Which terms could disadvantage me and what would happen in practice?'],
+  ['explain','Explain a clause','']
+];
+$('#choosePassage').hidden=true;
+$('#passage').replaceChildren(...d.passages.map((p,i)=>new Option('Page '+p.page+' · '+p.label,i+1)));
+for(const [preset,label,prompt] of presets){
+  const button=node($('#starters'),'button',label);
+  button.onclick=()=>{
+    if($('#ask').disabled)return;
+    $('#choosePassage').hidden=preset!=='explain';
+    if(preset==='explain'){$('#passage').focus();return}
+    askPreset(preset,prompt);
+  };
+}
+d.pages.forEach(([value,status],i)=>{const b=node($('#sources'),'details','');b.id='s'+(i+1);node(b,'summary',(i+1)+' · '+status);const t=node(b,'textarea',value);t.rows=8;action(node(b,'button','Save correction and clear prior review'),async()=>{await api('/library/'+id+'/page/'+i,'POST',form({value:t.value}));await show(id)});if(pdfPages)node(b,'button','View original page').onclick=()=>openFinding({page:i+1})})}
+action($('#add'),async()=>{const f=form({pasted:$('#pasted').value});if($('#file').files[0])f.append('file',$('#file').files[0]);const id=await api('/library','POST',f);await list();await show(id);$('#importDialog').close();$('#file').value=$('#pasted').value=''});
+async function trackDownload(){
+  const button=$('#install'), bar=$('#downloadBar'), label=$('#downloadLabel');
+  button.disabled=true;
+  try {
+    for (;;) {
+      const d=await api('/pull');
+      $('#cancel').hidden=d.state!=='running';
+      bar.hidden=d.state!=='running';
+      bar.removeAttribute('value');
+      if(d.state==='idle'){label.textContent='';return}
+      label.textContent=d.model+' · '+d.label;
+      if(d.total>0){
+        bar.max=d.total;
+        bar.value=d.completed;
+        label.textContent+=' · '+Math.floor(100*d.completed/d.total)+'%';
+      }
+      if(d.total || d.completed){
+        const mb=n=>(n/1000000).toLocaleString(undefined,{maximumFractionDigits:1})+' MB';
+        label.textContent+=' ('+mb(d.completed)+(d.total?' / '+mb(d.total):'')+')';
+      }
+      if(!['running','cancelling'].includes(d.state)){if(d.state==='done'){await installedModels();await setupStatus()}return}
+      await new Promise(resolve=>setTimeout(resolve,500));
+    }
+  } finally {button.disabled=false}
+}
+const presetSizes=new Map([['gemma3:4b',3.4],['gemma3:12b',8.2]]);
+const modelInput=$('#model');
+let modelDiskFree=null;
+function updateModelSize(){
+  const size=presetSizes.get(modelInput.value.trim().toLowerCase());
+  const parts=[size?('Approximate download · '+size+' GB'):'Custom model size varies by tag'];
+  if(typeof modelDiskFree==='number'){
+    const gb=new Intl.NumberFormat(undefined,{maximumFractionDigits:1}).format(modelDiskFree/1e9);
+    parts.push(gb+' GB free on the model drive');
+  }
+  $('#modelSize').textContent=parts.join(' · ');
+}
+modelInput.addEventListener('input',updateModelSize);
+updateModelSize();
+$('#modelInfo').onclick=()=>{
+  const guide=$('#modelGuide');
+  guide.hidden=!guide.hidden;
+  $('#modelInfo').setAttribute('aria-expanded',String(!guide.hidden));
+};
+action($('#install'),async()=>{
+  const m=modelInput.value.trim();
+  if(!m)throw Error('Enter a model tag.');
+  const estimate=presetSizes.get(m.toLowerCase());
+  const size=estimate?'about '+estimate+' GB':'size varies';
+  if(confirm('Download '+m+' ('+size+')?')){
+    await api('/pull','POST',form({model:m}));
+    $('#status').textContent='';
+    await trackDownload();
+  }
+});
+trackDownload().catch(e=>$('#status').textContent=e.message);
+action($('#cancel'),()=>api('/pull','DELETE'));
+async function setupStatus(){
+  const info=await api('/setup');
+  modelDiskFree=info.model_disk_free;
+  updateModelSize();
+  const missing=['eng','ell'].filter(code=>!info.ocr.includes(code));
+  const ocr=missing.length?'OCR needs '+missing.join(' + '):'English and Greek OCR ready';
+  $('#setupState').textContent=(info.engine?'Local engine available':'Local engine setup required')+' · '+ocr;
+}
+setupStatus().catch(e=>$('#setupState').textContent=e.message);
+async function installedModels(){
+  const names=await api('/models'), box=$('#available');
+  const select=$('#activeModel'), previous=select.value;
+  select.replaceChildren();
+  for(const name of names)select.add(new Option(name,name));
+  if(names.length){
+    select.value=names.includes(previous)?previous:names.includes('gemma3:4b')?'gemma3:4b':names[0];
+  }else{
+    select.add(new Option('Download a model in Models',''));
+  }
+  select.disabled=!names.length;
+  box.replaceChildren();
+  if(!names.length)box.textContent='No installed models';
+  for(const name of names){
+    const row=node(box,'div','');
+    node(row,'span',name);
+    action(node(row,'button','Remove'),async()=>{
+      if(!confirm('Remove '+name+' from the shared local Ollama library? Other apps may use it.'))return;
+      await api('/models','DELETE',form({model:name}));
+      await installedModels();
+      await setupStatus();
+      if((await api('/pull')).state==='idle')$('#downloadLabel').textContent='';
+    });
+  }
+}
+action($('#installed'),installedModels);
+installedModels().catch(e=>{
+  $('#activeModel').replaceChildren(new Option('Open Models',''));
+  $('#available').textContent=e.message;
+});
+async function recoverSavedAnswer(id,question,model,text){
+  try{
+    const {chat}=await api('/library/'+id);
+    return chat.findLast(([prompt,reply])=>
+      prompt===question&&reply.model===model&&reply.answer?.trim()===text.trim()
+    )?.[1];
+  }catch{
+    // The streamed answer remains visible if reloading its citations fails.
+    return undefined;
+  }
+}
+
+async function streamReview(chat,preset="",prompt="",passage=null){
+  const id=key, question=prompt||$('#question').value.trim(), model=$('#activeModel').value;
+  if(!model)throw Error('Choose a local model first.');
+  if(chat&&!question)throw Error('Enter a question.');
+  $('#status').textContent='';
+  panel(chat?'questions':'report');
+  const target=chat?$('#chat'):$('#report');
+  const draft=node(target,'div','');
+  if(chat){
+    draft.className='chat-turn';
+    node(draft,'h3',question);
+    $('#clearChat').hidden=false;
+    $('#clearChat').disabled=true;
+  }
+  let progress, count, elapsed, timer, cancelButton, jobId, cancelRequested=false;
+  const streamPath='/library/'+id+(chat?'/chat':'/review-stream');
+  const cancelLabel=chat?'Stop response':'Cancel review';
+  async function cancel(){
+    cancelRequested=true;
+    cancelButton.disabled=true;
+    cancelButton.textContent=chat?'Stopping…':'Cancelling…';
+    if(!jobId)return;
+    try{
+      await api(streamPath+'/'+jobId+'/cancel','POST');
+    }catch(error){
+      cancelRequested=false;
+      cancelButton.disabled=false;
+      cancelButton.textContent=cancelLabel;
+      status.textContent=error.message;
+    }
+  }
+  const started=performance.now();
+  if(!chat){
+    target.querySelector('.review-progress')?.remove();
+    target.prepend(draft);
+    draft.className='review-progress';
+    const heading=node(draft,'div','');heading.className='progress-heading';
+    node(heading,'span','').className='review-spinner';
+    heading.firstChild.setAttribute('aria-hidden','true');
+    node(heading,'strong','Review in progress');
+  }
+  const statusRow=chat?node(draft,'div',''):draft;
+  if(chat){
+    statusRow.className='chat-progress';
+    node(statusRow,'span','').className='review-spinner';
+    statusRow.firstChild.setAttribute('aria-hidden','true');
+  }
+  if(chat){
+    cancelButton=$('#stopAnswer');
+    cancelButton.disabled=false;
+    cancelButton.textContent=cancelLabel;
+    cancelButton.onclick=cancel;
+    cancelButton.hidden=false;
+    $('#ask').hidden=true;
+  }
+  const status=node(statusRow,chat?'span':'p','Connecting to the local model…');
+  status.setAttribute('role','status');
+  if(!chat){
+    progress=node(draft,'progress','');
+    progress.setAttribute('aria-label','Review progress');
+    const meta=node(draft,'div','');meta.className='progress-meta';
+    count=node(meta,'span','Preparing review');
+    elapsed=node(meta,'span','Elapsed 0s');
+    cancelButton=node(meta,'button','Cancel review');
+    cancelButton.onclick=cancel;
+    timer=setInterval(()=>{
+      const seconds=Math.floor((performance.now()-started)/1000);
+      elapsed.textContent='Elapsed '+(seconds>=60?Math.floor(seconds/60)+'m ':'')+seconds%60+'s';
+    },1000);
+  }
+  const answer=node(draft,'div','');
+  let draftText='',frame=0;
+  if(chat)draft.scrollIntoView({block:'nearest'});
+  try{
+    const response=await fetch(streamPath,{
+      method:'POST',headers,body:form({model,language:$('#lang').value,party:$('#party').value||'reader',question,preset,...(passage?{passage}:{})})
+    });
+    if(!response.ok)throw Error((await response.json()).detail);
+    const reader=response.body.pipeThrough(new TextDecoderStream()).getReader();
+    let buffer='',finished=false,savedAnswer;
+    while(true){
+      const chunk=await reader.read();
+      buffer+=chunk.value??'';
+      const lines=buffer.split('\n');
+      buffer=chunk.done?'':lines.pop();
+      for(const line of lines){
+        if(!line.trim())continue;
+        const event=JSON.parse(line);
+        if(event.job){
+          jobId=event.job;
+          if(cancelRequested)await cancel();
+        }
+        if(event.cancelled){
+          if(chat){
+            statusRow.querySelector('.review-spinner').remove();
+            statusRow.className='chat-model';
+            status.textContent=draftText.trim()?'Response stopped · Partial answer':'Response stopped';
+          }else{
+            draft.replaceChildren();
+            node(draft,'p','Review cancelled.').setAttribute('role','status');
+          }
+          return;
+        }
+        if(event.error)throw Error(event.error);
+        if(event.status)status.textContent=event.status;
+        if(progress&&event.status){
+          if(event.progress){
+            const {completed,total,unit}=event.progress;
+            progress.max=total;
+            progress.value=completed;
+            count.textContent=completed+' of '+total+' '+unit+' checked';
+          }else{
+            progress.removeAttribute('value');
+            if(count.textContent==='Preparing review')count.textContent='Waiting for the local model';
+          }
+        }
+        if(event.delta){
+          draftText+=event.delta;
+          if(chat){
+            if(!frame)frame=requestAnimationFrame(()=>{frame=0;drawAnswer(answer,draftText)});
+          }else answer.append(document.createTextNode(event.delta));
+        }
+        if(event.done){
+          finished=true;
+          savedAnswer=event.result??savedAnswer;
+        }
+      }
+      if(chunk.done)break;
+    }
+    if(!finished)throw Error('The connection closed before the answer was saved.');
+    if(id===key){
+      if(chat){
+        if(!savedAnswer)savedAnswer=await recoverSavedAnswer(id,question,model,draftText);
+        if(id!==key||!draft.isConnected)return;
+        if(frame){
+          cancelAnimationFrame(frame);
+          frame=0;
+        }
+        statusRow.querySelector('.review-spinner').remove();
+        status.textContent='Model · '+(savedAnswer?.model||model);
+        statusRow.className='chat-model';
+        status.removeAttribute('role');
+        const scrollTop=window.scrollY;
+        if(savedAnswer){
+          renderConversation(draft,savedAnswer,answer);
+          if(savedAnswer.context_limited)node(draft,'small','Only part of the matching source text fit in this answer.');
+        }else{
+          drawAnswer(answer,draftText);
+          node(draft,'small','Citations could not be loaded. Reopen the contract to try again.');
+        }
+        if(!preset&&$('#question').value.trim()===question)$('#question').value='';
+        window.scrollTo({top:scrollTop,behavior:'instant'});
+      }else{
+        draft.remove();
+        await show(id);
+        panel('report');
+      }
+    }
+  }catch(error){
+    draft.dataset.state='failed';
+    const heading=draft.querySelector('.progress-heading strong');
+    if(heading)heading.textContent='Review interrupted';
+    if(progress)progress.remove();
+    status.textContent='Interrupted · '+error.message;
+    throw error;
+  }finally{
+    clearInterval(timer);
+    if(frame){
+      cancelAnimationFrame(frame);
+      drawAnswer(answer,draftText);
+    }
+    if(chat){
+      const restoreFocus=document.activeElement===cancelButton;
+      cancelButton.hidden=true;
+      cancelButton.onclick=null;
+      $('#ask').hidden=false;
+      $('#clearChat').disabled=false;
+      if(restoreFocus)$('#question').focus({preventScroll:true});
+    }else cancelButton?.remove();
+  }
+}
+action($('#review'),()=>streamReview(false),false);
+async function askPreset(preset,prompt,passage=null){
+  if($('#ask').disabled)return;
+  $('#ask').disabled=true;
+  try{await streamReview(true,preset,prompt,passage)}
+  catch(error){$('#status').textContent=error.message}
+  finally{$('#ask').disabled=false}
+}
+$('#explain').onclick=()=>{
+  const select=$('#passage');
+  if(select.value)askPreset('explain','Explain this clause: '+select.selectedOptions[0].text,select.value);
+};
+action($('#ask'),()=>streamReview(true),false);
+action($('#clearChat'),async()=>{
+  if($('#ask').disabled||!confirm('Clear the chat history for this contract?'))return;
+  const id=key;
+  $('#ask').disabled=true;
+  try{
+    try{
+      await api('/library/'+id+'/chat','DELETE');
+    }catch(error){
+      if(error.status===405)throw Error('Restart Contract Reader to use Clear chat.');
+      throw error;
+    }
+    if(key===id){
+      $('#chat').replaceChildren();
+      $('#question').value='';
+      $('#clearChat').hidden=true;
+      closePreview();
+      $('#question').focus({preventScroll:true});
+    }
+  }finally{
+    $('#ask').disabled=false;
+  }
+},false);
+action($('#del'),async()=>{if(confirm('Delete this original, report and conversation?')){await api('/library/'+key,'DELETE');home();await list()}});
+list().catch(e=>$('#status').textContent=e.message);
+</script></html>

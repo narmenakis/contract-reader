@@ -1,0 +1,14 @@
+[project]
+name = "contract-reader"
+version = "0.1.0"
+description = "Read contracts locally with citation-backed questions and reviews."
+readme = "README.md"
+license = "PolyForm-Noncommercial-1.0.0"
+license-files = ["LICENSE"]
+requires-python = ">=3.11"
+dependencies = ["fastapi", "uvicorn", "python-multipart", "pypdfium2", "python-docx>=1.1", "pillow", "pytesseract", "platformdirs", "httpx"]
+[project.scripts]
+contract-reader = "contract_reader.app:main"
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
